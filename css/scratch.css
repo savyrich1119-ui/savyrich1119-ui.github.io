@@ -1,12 +1,59 @@
 @import url("https://fonts.googleapis.com/css2?family=Fredoka&display=swap");
 
+/* Pink page with polka dots */
 body {
-  background-color: #ffeef3;
-  color: #1f2a55;
+  background-color: #ffe6ef;
+  background-image: radial-gradient(#ffd3e2 4px, transparent 4px);
+  background-size: 36px 36px;
+  color: #6b1d3e;
   font-family: "Trebuchet MS", sans-serif;
 }
 
 h1, h2 {
-  color: #a3224f;
+  color: #b3245c;
   font-family: "Fredoka", sans-serif;
+}
+
+h1 {
+  font-size: 48px;
+}
+
+a {
+  color: #b3245c;
+  font-weight: bold;
+}
+
+.intro {
+  text-align: center;
+  padding: 30px;
+}
+
+.places {
+  background-color: #fff5f9;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 25px;
+  border: 4px dashed #f7a1bf;
+  border-radius: 25px;
+}
+
+img {
+  max-width: 100%;
+  border-radius: 20px;
+}
+
+.media {
+  background-color: #ffd3e2;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 25px;
+  border: 4px dashed #f7a1bf;
+  border-radius: 25px;
+}
+
+/* Keeps the video from running off a phone screen */
+iframe {
+  max-width: 100%;
+  border: none;
+  border-radius: 20px;
 }
