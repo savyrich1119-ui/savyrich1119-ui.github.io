@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yatai Night: run a Fukuoka ramen stall</title>
+<style>
+  :root {
+    --night: #17234a; --night2: #24356b; --lantern: #cf3b2a; --glow: #ffcf70;
+    --paper: #fff4de; --wood: #8b5a35; --wood-dark: #5d3820; --ink: #2a1a12; --leaf: #2c7a49;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--paper); background: var(--night);
+    font-family: "Trebuchet MS", "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+    line-height: 1.45;
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 12px 14px 32px; }
+  a { color: var(--glow); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .95rem; }
+  .linkbtn { background: none; border: 0; color: var(--glow); text-decoration: underline; padding: 4px; }
+
+  /* Stall roof and curtain */
+  .roof { height: 18px; background: var(--wood-dark); border-radius: 6px 6px 0 0; margin-top: 10px; }
+  .noren { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0 10px; }
+  .noren span { background: var(--lantern); text-align: center; font-size: clamp(1.4rem, 5vw, 2.1rem); font-weight: 700; padding: 4px 0 8px; border-radius: 0 0 5px 5px; }
+  .stall { background: var(--night2); border: solid var(--wood-dark); border-width: 0 10px; }
+
+  .stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; padding: 12px 14px 6px; font-variant-numeric: tabular-nums; }
+  .stats b { font-size: 1.15rem; }
+
+  /* Customers */
+  .seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px 12px 0; }
+  .seat { min-height: 236px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 0; background: none; color: inherit; padding: 0; width: 100%; }
+  .seat:disabled { cursor: default; }
+  .order { width: 100%; background: var(--paper); color: var(--ink); border-radius: 10px; padding: 7px 8px; text-align: left; margin-bottom: 6px; }
+  .order ul { list-style: none; margin: 0; padding: 0; }
+  .order li { font-weight: 700; line-height: 1.3; }
+  .order small { font-weight: 400; color: #6b4a35; margin-left: 4px; }
+  .seat:not(:disabled):hover .order { background: #fff; }
+  .bar { height: 7px; border-radius: 4px; background: #dcc9a8; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--leaf); transform-origin: left; }
+  .bar i.mid { background: #c98512; } .bar i.low { background: var(--lantern); }
+  .face { width: 92px; height: 82px; display: block; }
+  .says { background: var(--glow); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+  .empty { color: #b9c4e8; padding-bottom: 26px; }
+
+  /* Counter */
+  .counter { background: var(--wood); border: solid var(--wood-dark); border-width: 8px 10px 10px; border-radius: 0 0 8px 8px; padding: 12px; display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: center; }
+  .bowl { width: 100%; max-width: 220px; display: block; margin: 0 auto; }
+  .bowl g[data-t], .bowl .noodles { display: none; }
+  .bowl g.on { display: block !important; }
+  .clear { display: block; margin: 4px auto 0; background: var(--wood-dark); color: var(--paper); border: 0; border-radius: 6px; padding: 7px 14px; }
+  .kit { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  .kit button { background: var(--paper); color: var(--ink); border: 3px solid transparent; border-radius: 8px; padding: 6px 8px; text-align: left; line-height: 1.25; min-height: 62px; position: relative; }
+  .kit button span { display: block; font-size: .86rem; color: #6b4a35; }
+  .kit button[aria-pressed="true"] { border-color: var(--lantern); background: #ffe2a8; }
+  .kit kbd { position: absolute; right: 6px; top: 5px; font: 600 .72rem "Trebuchet MS", sans-serif; color: #80583d; }
+  .status { min-height: 1.5em; margin: 10px 2px 0; }
+
+  /* Start, between-nights and end screens */
+  .screen { background: var(--paper); color: var(--ink); padding: 26px clamp(16px, 4vw, 38px); border: solid var(--wood-dark); border-width: 0 10px 10px; border-radius: 0 0 8px 8px; }
+  .screen h1, .screen h2 { margin: 0 0 8px; line-height: 1.1; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  .screen p { max-width: 62ch; margin: 0 0 12px; }
+  .screen ol { margin: 0 0 16px; padding-left: 1.3em; max-width: 62ch; }
+  .screen fieldset { border: 2px solid #dcc9a8; border-radius: 8px; margin: 0 0 18px; padding: 8px 14px 10px; }
+  .screen label { display: block; padding: 4px 0; }
+  .go { background: var(--lantern); color: #fff; border: 0; border-radius: 8px; padding: 12px 24px; font-weight: 700; font-size: 1.1rem; }
+  .go:hover { background: #ab2c1d; }
+  .shop { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 18px; }
+  .shop button { text-align: left; background: #fff; color: var(--ink); border: 2px solid #dcc9a8; border-radius: 8px; padding: 10px 14px; }
+  .shop button:not(:disabled):hover { border-color: var(--lantern); }
+  .shop button:disabled { color: #6f5a4c; background: #f3e6cb; cursor: default; }
+  .shop b, .shop span { display: block; }
+  table { border-collapse: collapse; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
+  td, th { text-align: left; padding: 4px 22px 4px 0; border-bottom: 1px solid #dcc9a8; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 640px) {
+    .noren, .seats { padding-inline: 6px; }
+    .stall, .counter, .screen { border-left-width: 5px; border-right-width: 5px; }
+    .seats { gap: 6px; }
+    .seat { min-height: 276px; font-size: .88rem; }
+    .stats { font-size: .92rem; padding-inline: 8px; }
+    .order small { display: block; margin: 0; }
+    .face { width: 66px; height: 59px; }
+    .counter { grid-template-columns: 1fr; padding: 8px; gap: 8px; }
+    .bowlbox { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .bowl { width: 128px; margin: 0; } .clear { margin: 0; }
+    .kit { gap: 6px; } .kit button { font-size: .9rem; padding: 5px 7px; min-height: 58px; } .kit kbd { display: none; }
+    .shop { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="scratch.html">Back to my page</a>
+    <button class="linkbtn" id="pause" hidden>Pause</button>
+  </div>
+
+  <div class="roof"></div>
+  <div class="noren" lang="ja" aria-hidden="true"><span>ラ</span><span>ー</span><span>メ</span><span>ン</span></div>
+
+  <!-- The stall, shown while a night is running -->
+  <main id="game" hidden>
+    <div class="stall">
+      <div class="stats">
+        <span>Night <b id="sNight">1</b> of 5</span>
+        <span>Time <b id="sTime">60</b></span>
+        <span>Till <b id="sCash">¥0</b></span>
+      </div>
+      <div class="seats" id="seats"></div>
+    </div>
+    <div class="counter">
+      <div class="bowlbox">
+        <svg class="bowl" id="bowl" viewBox="0 0 220 150" role="img" aria-label="Your bowl">
+          <path d="M15 58 Q22 138 82 142 H138 Q198 138 205 58Z" fill="#cf3b2a"/>
+          <path d="M25 88 Q110 122 195 88 L191 100 Q110 133 29 100Z" fill="#fff4de"/>
+          <ellipse cx="110" cy="57" rx="97" ry="42" fill="#fff4de"/>
+          <ellipse cx="110" cy="59" rx="87" ry="35" fill="#e6bd80"/>
+          <g class="noodles" fill="none" stroke="#fbe6a9" stroke-width="5" stroke-linecap="round">
+            <path d="M40 62 q18 -14 36 0 t36 0 t36 0 t32 0"/><path d="M48 74 q16 -12 32 0 t32 0 t32 0 t26 0"/>
+            <path d="M50 48 q16 -12 32 0 t32 0 t32 0 t22 0"/>
+          </g>
+          <g data-t="nori"><path d="M150 12 L188 22 L180 62 L142 52Z" fill="#1f3a2e"/></g>
+          <g data-t="chashu"><ellipse cx="72" cy="50" rx="26" ry="15" fill="#b9694a"/><ellipse cx="72" cy="49" rx="18" ry="9" fill="#e7a888"/><path d="M60 49 q12 -8 24 0" stroke="#b9694a" stroke-width="3" fill="none"/></g>
+          <g data-t="tamago"><ellipse cx="116" cy="42" rx="19" ry="14" fill="#fff"/><circle cx="116" cy="42" r="8" fill="#f09a2c"/></g>
+          <g data-t="kikurage" stroke="#4a2f2a" stroke-width="5" stroke-linecap="round"><path d="M52 74 l16 6"/><path d="M66 70 l16 8"/><path d="M60 82 l20 2"/></g>
+          <g data-t="mentaiko"><ellipse cx="145" cy="68" rx="21" ry="9" fill="#e5556b" transform="rotate(-14 145 68)"/><path d="M130 71 l28 -7" stroke="#f9a3ad" stroke-width="3" stroke-linecap="round"/></g>
+          <g data-t="negi" fill="none" stroke="#2c8a4b" stroke-width="3.5"><circle cx="100" cy="68" r="5"/><circle cx="112" cy="77" r="5"/><circle cx="96" cy="82" r="5"/><circle cx="122" cy="64" r="5"/><circle cx="112" cy="61" r="4"/></g>
+        </svg>
+        <button class="clear" id="clear">Empty the bowl</button>
+      </div>
+      <div class="kit" id="kit"></div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <!-- Start screen, shop and final results -->
+  <section class="screen" id="screen" aria-live="polite"></section>
+</div>
+
+<script>
+/* ---------- What is on the menu ---------- */
+const NOODLES = [
+  { id: "kata",  kana: "かた",   romaji: "kata",  en: "Firm noodles" },
+  { id: "futsu", kana: "ふつう", romaji: "futsū", en: "Regular noodles" },
+  { id: "yawa",  kana: "やわ",   romaji: "yawa",  en: "Soft noodles" }
+];
+const TOPPINGS = [
+  { id: "negi",     kana: "ねぎ",         romaji: "negi",     en: "Green onion" },
+  { id: "tamago",   kana: "たまご",       romaji: "tamago",   en: "Egg" },
+  { id: "chashu",   kana: "チャーシュー", romaji: "chāshū",   en: "Roast pork" },
+  { id: "nori",     kana: "のり",         romaji: "nori",     en: "Seaweed" },
+  { id: "kikurage", kana: "きくらげ",     romaji: "kikurage", en: "Wood ear" },
+  { id: "mentaiko", kana: "めんたいこ",   romaji: "mentaiko", en: "Spicy cod roe" }
+];
+const KEYS = { kata: "1", futsu: "2", yawa: "3", negi: "q", tamago: "w", chashu: "e", nori: "r", kikurage: "t", mentaiko: "y" };
+const SEAT_KEYS = ["a", "s", "d"];
+
+/* ---------- Hiring and training between nights ---------- */
+const UPGRADES = [
+  { id: "greeter",  name: "Hire a greeter",          cost: 3000, text: "Someone out front waves people in. Customers arrive faster." },
+  { id: "server",   name: "Hire a bilingual server", cost: 2000, text: "Every order comes with its English name." },
+  { id: "training", name: "Train your team",         cost: 4000, text: "Better service makes happier customers. Tips are doubled." },
+  { id: "chef",     name: "Hire a master chef",      cost: 3500, text: "Charge ¥200 more per bowl. Customers expect faster service." }
+];
+
+/* ---------- Settings to play with ---------- */
+const NIGHTS = 5, NIGHT_SECONDS = 60, BOWL_PRICE = 600, TOPPING_PRICE = 100, MAX_TIP = 400;
+
+const $ = id => document.getElementById(id);
+const yen = n => "¥" + Math.round(n).toLocaleString("en-US");
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const everything = [...NOODLES, ...TOPPINGS];
+let g, paused = true, last = 0;
+
+function newGame(kanaOnly) {
+  g = { night: 0, cash: 0, owned: new Set(), kanaOnly, log: [], seats: [], bowl: null, time: 0, next: 0, today: null };
+}
+
+function startNight() {
+  g.night++;
+  g.time = NIGHT_SECONDS;
+  g.next = 0.4;
+  g.today = { served: 0, left: 0, earned: 0 };
+  g.seats = Array(3).fill(null);
+  emptyBowl();
+  $("screen").hidden = true; $("game").hidden = false; $("pause").hidden = false;
+  $("pause").textContent = "Pause";
+  $("status").textContent = "Build a bowl, then tap the customer who ordered it.";
+  drawKit(); drawSeats(); drawStats();
+  paused = false; last = performance.now();
+}
+
+function emptyBowl() { g.bowl = { noodle: null, tops: new Set() }; drawBowl(); }
+
+function newCustomer() {
+  const count = 1 + Math.floor(Math.random() * Math.min(4, g.night + 1));
+  const tops = [...TOPPINGS].sort(() => Math.random() - 0.5).slice(0, count);
+  const patience = (27 - g.night * 1.6) * (g.owned.has("chef") ? 0.7 : 1);
+  return {
+    noodle: pick(NOODLES), tops, patience, max: patience, done: 0, says: "",
+    skin: pick(["#f3cda5", "#e2ad7f", "#c98d60", "#f7dcc0"]), shirt: pick(["#3f7fb5", "#c9922e", "#4c9468", "#8a62a8"]), hair: pick(["#2b1b17", "#4b2e20", "#8d8d95"])
+  };
+}
+
+/* Moves the game forward by dt seconds */
+function tick(dt) {
+  g.time -= dt;
+  g.next -= dt;
+  let redraw = false;
+  g.seats.forEach((c, i) => {
+    if (!c) return;
+    if (c.done > 0) {
+      c.done -= dt;
+      if (c.done <= 0) { g.seats[i] = null; redraw = true; }
+      return;
+    }
+    c.patience -= dt;
+    if (c.patience <= 0) {
+      c.says = "もういい！"; c.mood = "sad"; c.done = 1.4; g.today.left++; redraw = true;
+      $("status").textContent = "A customer gave up and left.";
+    }
+  });
+  if (g.next <= 0) {
+    const free = g.seats.findIndex(c => !c);
+    if (free >= 0) {
+      g.seats[free] = newCustomer(); redraw = true;
+      g.next = (6.6 - g.night * 0.45) * (g.owned.has("greeter") ? 0.68 : 1);
+    } else g.next = 0.5;
+  }
+  if (redraw) drawSeats();
+  drawBars(); drawStats();
+  if (g.time <= 0) endNight();
+}
+
+function serve(i) {
+  const c = g.seats[i];
+  if (paused || !c || c.done > 0) return;
+  if (!g.bowl.noodle) { $("status").textContent = "Pick the noodles first."; return; }
+  const right = c.noodle.id === g.bowl.noodle && c.tops.length === g.bowl.tops.size && c.tops.every(t => g.bowl.tops.has(t.id));
+  if (!right) {
+    c.patience -= 4;
+    $("status").textContent = "ちがいます (chigaimasu). That isn't what they ordered. Fix the bowl and try again.";
+    return;
+  }
+  const tip = MAX_TIP * (c.patience / c.max) * (g.owned.has("training") ? 2 : 1);
+  let pay = BOWL_PRICE + (g.owned.has("chef") ? 200 : 0) + TOPPING_PRICE * c.tops.length + tip;
+  if (g.kanaOnly) pay *= 1.25;
+  pay = Math.round(pay / 10) * 10;
+  g.cash += pay; g.today.earned += pay; g.today.served++;
+  c.says = "おいしい！ +" + yen(pay); c.mood = "happy"; c.done = 1.1;
+  $("status").textContent = "Served. You earned " + yen(pay) + ".";
+  emptyBowl(); drawSeats(); drawStats();
+}
+
+function endNight() {
+  paused = true;
+  g.log.push(g.today);
+  $("game").hidden = true; $("pause").hidden = true; $("screen").hidden = false;
+  g.night >= NIGHTS ? showResults() : showShop();
+}
+
+/* ---------- Drawing ---------- */
+function drawStats() {
+  $("sNight").textContent = g.night;
+  $("sTime").textContent = Math.max(0, Math.ceil(g.time));
+  $("sCash").textContent = yen(g.cash);
+}
+
+function drawKit() {
+  $("kit").innerHTML = everything.map(x =>
+    `<button data-id="${x.id}" aria-pressed="false">${x.en}<span lang="ja">${x.kana}${g.kanaOnly ? "" : ` <span lang="en" style="display:inline">${x.romaji}</span>`}</span><kbd aria-hidden="true">${KEYS[x.id].toUpperCase()}</kbd></button>`).join("");
+}
+
+function drawBowl() {
+  const b = g.bowl;
+  document.querySelector("#bowl .noodles").classList.toggle("on", !!b.noodle);
+  document.querySelectorAll("#bowl [data-t]").forEach(el => el.classList.toggle("on", b.tops.has(el.dataset.t)));
+  document.querySelectorAll("#kit button").forEach(el => el.setAttribute("aria-pressed", b.noodle === el.dataset.id || b.tops.has(el.dataset.id)));
+  $("bowl").setAttribute("aria-label", "Your bowl: " + (everything.filter(x => x.id === b.noodle || b.tops.has(x.id)).map(x => x.en).join(", ") || "empty"));
+}
+
+function face(c) {
+  const mouth = c.mood === "happy" ? "M38 46 q8 10 16 0" : c.mood === "sad" ? "M39 52 q7 -8 14 0" : "M40 49 h12";
+  return `<svg class="face" viewBox="0 0 92 82" aria-hidden="true"><path d="M10 82 q4 -24 36 -24 t36 24Z" fill="${c.shirt}"/><circle cx="46" cy="36" r="25" fill="${c.skin}"/><path d="M20 36 q-2 -30 26 -30 t26 30 q-10 -14 -26 -14 t-26 14Z" fill="${c.hair}"/><circle cx="37" cy="38" r="2.8" fill="#2a1a12"/><circle cx="55" cy="38" r="2.8" fill="#2a1a12"/><path d="${mouth}" fill="none" stroke="#2a1a12" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+}
+
+function drawSeats() {
+  const box = $("seats"), focused = [...box.children].indexOf(document.activeElement);
+  box.innerHTML = g.seats.map((c, i) => {
+    if (!c) return `<button class="seat" disabled><span class="empty">Empty stool</span></button>`;
+    if (c.done > 0) return `<button class="seat" disabled><span class="says" lang="ja">${c.says}</span>${face(c)}</button>`;
+    const items = [c.noodle, ...c.tops].map(x => {
+      const help = g.owned.has("server") ? x.en.toLowerCase() : g.kanaOnly ? "" : x.romaji;
+      return `<li lang="ja">${x.kana}${help ? `<small lang="en">${help}</small>` : ""}</li>`;
+    }).join("");
+    return `<button class="seat" data-seat="${i}"><span class="sr">Serve customer ${i + 1}, who ordered</span><div class="order"><ul>${items}</ul><div class="bar"><i></i></div></div>${face(c)}</button>`;
+  }).join("");
+  if (focused >= 0 && !box.children[focused].disabled) box.children[focused].focus();
+  drawBars();
+}
+
+function drawBars() {
+  g.seats.forEach((c, i) => {
+    const bar = c && !c.done && document.querySelector(`[data-seat="${i}"] .bar i`);
+    if (!bar) return;
+    const p = Math.max(0, c.patience / c.max);
+    bar.style.transform = `scaleX(${p})`;
+    bar.className = p < 0.25 ? "low" : p < 0.55 ? "mid" : "";
+  });
+}
+
+/* ---------- Screens ---------- */
+function getBest() { try { return Number(localStorage.getItem("yatai-best")) || 0; } catch { return 0; } }
+function setBest(n) { try { localStorage.setItem("yatai-best", n); } catch { /* private browsing */ } }
+
+function showStart() {
+  const best = getBest();
+  $("screen").innerHTML = `
+    <h1>Yatai Night</h1>
+    <p>Fukuoka is known for its yatai, small food stalls that open on the street at night. You have five nights to run one and turn a profit.</p>
+    <ol>
+      <li>Read the order. Customers order in Japanese.</li>
+      <li>Pick the noodles and the toppings to match.</li>
+      <li>Tap the customer to serve. Faster service means a bigger tip.</li>
+      <li>Between nights, decide who to hire and whether to train your team.</li>
+    </ol>
+    <fieldset><legend>How should orders appear?</legend>
+      <label><input type="radio" name="mode" value="romaji" checked> Japanese with pronunciation</label>
+      <label><input type="radio" name="mode" value="kana"> Japanese only (earn 25% more)</label>
+    </fieldset>
+    <button class="go" id="start">Open the stall</button>
+    ${best ? `<p style="margin:14px 0 0">Your best profit so far: ${yen(best)}</p>` : ""}`;
+  $("start").onclick = () => { newGame(document.querySelector("[name=mode]:checked").value === "kana"); startNight(); };
+}
+
+function showShop() {
+  const t = g.today;
+  $("screen").innerHTML = `
+    <h2>Night ${g.night} is done</h2>
+    <p>You served ${t.served} and ${t.left} left hungry. You earned ${yen(t.earned)} and have ${yen(g.cash)} in the till.</p>
+    <p><b>Invest in your team?</b> Your score is the money you have left after night five, so each choice has to pay for itself.</p>
+    <div class="shop">${UPGRADES.map(u => {
+      const own = g.owned.has(u.id);
+      return `<button data-buy="${u.id}" ${own || g.cash < u.cost ? "disabled" : ""}><b>${u.name}, ${own ? "done" : yen(u.cost)}</b><span>${u.text}</span></button>`;
+    }).join("")}</div>
+    <button class="go" id="next">Open for night ${g.night + 1}</button>`;
+  $("next").onclick = startNight;
+}
+
+function buy(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (g.owned.has(id) || g.cash < u.cost) return;
+  g.cash -= u.cost; g.owned.add(id); showShop();
+}
+
+function showResults() {
+  const best = getBest(), record = g.cash > best;
+  if (record) setBest(g.cash);
+  const spent = UPGRADES.filter(u => g.owned.has(u.id)).reduce((s, u) => s + u.cost, 0);
+  const title = g.cash >= 60000 ? "There's a line around the block" : g.cash >= 35000 ? "The neighborhood loves you" : "The stall stays open";
+  $("screen").innerHTML = `
+    <h2>${title}</h2>
+    <p>You finished with <b>${yen(g.cash)}</b> after spending ${yen(spent)} on your team.${record ? " That's your best yet." : ` Your best is ${yen(best)}.`}</p>
+    <table><tr><th>Night</th><th>Served</th><th>Left</th><th>Earned</th></tr>
+    ${g.log.map((n, i) => `<tr><td>${i + 1}</td><td>${n.served}</td><td>${n.left}</td><td>${yen(n.earned)}</td></tr>`).join("")}</table>
+    <button class="go" id="again">Play again</button>`;
+  $("again").onclick = showStart;
+}
+
+/* ---------- Input ---------- */
+function toggle(id) {
+  if (paused) return;
+  if (NOODLES.some(n => n.id === id)) g.bowl.noodle = g.bowl.noodle === id ? null : id;
+  else g.bowl.tops.has(id) ? g.bowl.tops.delete(id) : g.bowl.tops.add(id);
+  drawBowl();
+}
+function setPaused(p) {
+  if ($("game").hidden) return;
+  paused = p; last = performance.now();
+  $("pause").textContent = p ? "Resume" : "Pause";
+  $("status").textContent = p ? "Paused." : "Back to work.";
+}
+$("kit").addEventListener("click", e => { const b = e.target.closest("button"); if (b) toggle(b.dataset.id); });
+$("seats").addEventListener("click", e => { const b = e.target.closest("[data-seat]"); if (b) serve(+b.dataset.seat); });
+$("screen").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b) buy(b.dataset.buy); });
+$("clear").onclick = () => { if (!paused) emptyBowl(); };
+$("pause").onclick = () => setPaused(!paused);
+document.addEventListener("visibilitychange", () => { if (document.hidden && !paused) setPaused(true); });
+document.addEventListener("keydown", e => {
+  if ($("game").hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase(), item = Object.keys(KEYS).find(id => KEYS[id] === k);
+  if (item) toggle(item);
+  else if (SEAT_KEYS.includes(k)) serve(SEAT_KEYS.indexOf(k));
+  else if (k === "x" && !paused) emptyBowl();
+  else if (k === "p") setPaused(!paused);
+});
+
+function loop(now) {
+  if (!paused) tick(Math.min(0.1, (now - last) / 1000));
+  last = now;
+  requestAnimationFrame(loop);
+}
+showStart();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

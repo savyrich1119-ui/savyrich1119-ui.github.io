@@ -1,0 +1,115 @@
+/* Custom styles for the Bootstrap pages (index.html and resume.html).
+   Bootstrap loads first; this file changes its colors and type.
+   The colored stripes are inspired by Hakata-ori, the striped silk
+   weaving that Fukuoka is known for. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1d2346;
+  --indigo: #2f3f97;
+  --plum: #6d4a90;
+  --rose: #b4375f;
+  --gold: #e3b341;
+  --mist: #eef1f8;
+  --page: 1140px; /* content width, matches the Bootstrap container */
+
+  --bs-body-font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-font-size: 1.0625rem;
+  --bs-body-line-height: 1.6;
+  --bs-link-color-rgb: 47, 63, 151;
+  --bs-link-hover-color-rgb: 180, 55, 95;
+}
+
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+
+a:focus-visible,
+.btn:focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+@media (min-width: 1200px) { .container { max-width: var(--page); } }
+@media (max-width: 1199px) { :root { --page: 960px; } }
+@media (max-width: 991px) { :root { --page: 720px; } }
+
+/* Navigation */
+.navbar { --bs-navbar-padding-y: 1rem; }
+.navbar-brand { font-weight: 700; }
+.nav-link { color: var(--ink); }
+.nav-link.active { font-weight: 700; text-decoration: underline; text-decoration-color: var(--rose); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+
+/* Woven stripes */
+.weave {
+  background: linear-gradient(
+    to right,
+    var(--indigo) 0 22%, #fff 22% 23%, var(--indigo) 23% 25%, #fff 25% 26%,
+    var(--rose) 26% 40%, #fff 40% 41%, var(--rose) 41% 43%, #fff 43% 44%,
+    var(--gold) 44% 52%, #fff 52% 53%, var(--gold) 53% 55%, #fff 55% 56%,
+    var(--plum) 56% 74%, #fff 74% 75%, var(--plum) 75% 77%, #fff 77% 78%,
+    var(--ink) 78% 100%
+  );
+}
+.weave-line { height: 10px; }
+
+/* Home page */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 30vw; min-height: min(78vh, 720px); background: var(--mist);
+  padding-left: calc((100% - var(--page)) / 2 + 12px); }
+.hero-text { align-self: center; padding: 4rem 3rem 4rem 0; }
+.hero h1 { font-size: clamp(3rem, 7.5vw, 6.5rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 1.5rem; }
+.hero p { font-size: 1.3rem; line-height: 1.5; max-width: 34ch; margin-bottom: 2rem; }
+
+.btn-primary {
+  --bs-btn-bg: var(--indigo);
+  --bs-btn-border-color: var(--indigo);
+  --bs-btn-hover-bg: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-padding-x: 1.5rem;
+  --bs-btn-padding-y: 0.7rem;
+  --bs-btn-font-weight: 600;
+}
+
+.section { padding-block: 5rem; }
+.prose { max-width: 62ch; }
+.place { padding-block: 1.5rem; border-top: 2px solid var(--mist); }
+.place h3 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+.place p { margin: 0; max-width: 60ch; }
+
+/* Résumé page */
+.resume-head { padding-block: 3.5rem 2.5rem; }
+.resume-head h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.resume-section { padding-block: 2.25rem; border-top: 2px solid var(--mist); }
+.resume-section h2 { font-size: 1.5rem; color: var(--indigo); }
+.job + .job { margin-top: 2rem; }
+.job h3 { font-size: 1.2rem; margin-bottom: 0.1rem; }
+.job .where { margin-bottom: 0.5rem; }
+.dates { color: #555c7d; }
+.job ul, .plain { padding-left: 1.15rem; margin-bottom: 0; }
+.job li { max-width: 65ch; }
+
+footer { background: var(--ink); color: #fff; padding-block: 2rem; }
+footer a { color: #fff; }
+footer a:hover { color: var(--gold); }
+
+@media (max-width: 767px) {
+  .hero { grid-template-columns: 1fr; grid-template-rows: 72px auto; min-height: 0; padding-left: 0; }
+  .hero .weave { grid-row: 1; }
+  .hero-text { padding: 3rem 12px; }
+  .section { padding-block: 3.5rem; }
+}
+
+@media print {
+  .navbar, footer, .weave-line { display: none; }
+  .resume-section { padding-block: 1rem; break-inside: auto; }
+  .job { break-inside: avoid; }
+}
