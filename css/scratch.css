@@ -1,0 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka&display=swap");
+
+body {
+  background-color: #ffeef3;
+  color: #1f2a55;
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+h1, h2 {
+  color: #a3224f;
+  font-family: "Fredoka", sans-serif;
+}
